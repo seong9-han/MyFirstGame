@@ -1,12 +1,17 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
-using TMPro; // TextMeshPro UI를 쓰기 위해 추가!
+using UnityEngine.SceneManagement; // 씬 재시작(Restart)을 위해 추가!
+using TMPro;
 
 public class PlayerMove : MonoBehaviour
 {
     public float moveSpeed = 5f;
-    public TextMeshProUGUI scoreText; // 점수 UI 연결용
+    public TextMeshProUGUI scoreText;
+    public GameObject gameOverText;   // 추가!
+    public GameObject restartButton;  // 추가!
+
     private int score = 0;
+    private bool isGameOver = false;  // 게임오버 상태 체크용
 
     private Rigidbody2D rb;
     private Vector2 moveInput;
@@ -14,11 +19,14 @@ public class PlayerMove : MonoBehaviour
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
+        Time.timeScale = 1f; // 재시작했을 때 시간 다시 흐르게!
         UpdateScoreUI();
     }
 
     void Update()
     {
+        if (isGameOver) return; // 게임오버면 키보드 입력 무시
+
         float x = 0f;
         float y = 0f;
 
@@ -35,17 +43,25 @@ public class PlayerMove : MonoBehaviour
 
     void FixedUpdate()
     {
+        if (isGameOver)
+        {
+            rb.linearVelocity = Vector2.zero;
+            return;
+        }
         rb.linearVelocity = moveInput * moveSpeed;
     }
 
-    // Is Trigger가 체크된 콜라이더에 닿았을 때 자동 실행!
     void OnTriggerEnter2D(Collider2D other)
     {
         if (other.gameObject.name.StartsWith("Coin"))
         {
             score += 10;
             UpdateScoreUI();
-            Destroy(other.gameObject); // 코인 삭제!
+            Destroy(other.gameObject);
+        }
+        else if (other.gameObject.name.StartsWith("Enemy"))
+        {
+            GameOver();
         }
     }
 
@@ -55,5 +71,21 @@ public class PlayerMove : MonoBehaviour
         {
             scoreText.text = "Score: " + score;
         }
+    }
+
+    void GameOver()
+    {
+        isGameOver = true;
+        Time.timeScale = 0f; // 게임 시간 일시정지!
+
+        if (gameOverText != null) gameOverText.SetActive(true);
+        if (restartButton != null) restartButton.SetActive(true);
+    }
+
+    // 버튼에 연결할 재시작 함수 (public이어야 버튼에서 보임!)
+    public void RestartGame()
+    {
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 }
