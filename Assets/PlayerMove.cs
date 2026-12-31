@@ -59,7 +59,12 @@ public class PlayerMove : MonoBehaviour
             UpdateScoreUI();
             Destroy(other.gameObject);
         }
-        else if (other.gameObject.name.StartsWith("Enemy"))
+    }
+
+    // Is Trigger가 꺼진 일반 충돌(Enemy)을 감지!
+    void OnCollisionEnter2D(Collision2D collision)
+    {
+        if (collision.gameObject.name.StartsWith("Enemy"))
         {
             GameOver();
         }
