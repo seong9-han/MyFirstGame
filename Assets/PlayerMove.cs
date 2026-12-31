@@ -1,21 +1,24 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using TMPro; // TextMeshPro UI를 쓰기 위해 추가!
 
 public class PlayerMove : MonoBehaviour
 {
     public float moveSpeed = 5f;
+    public TextMeshProUGUI scoreText; // 점수 UI 연결용
+    private int score = 0;
+
     private Rigidbody2D rb;
     private Vector2 moveInput;
 
     void Start()
     {
-        // 내 오브젝트(Player)에 붙어있는 Rigidbody2D 부품을 가져옴
         rb = GetComponent<Rigidbody2D>();
+        UpdateScoreUI();
     }
 
     void Update()
     {
-        // 키보드 입력은 매 프레임(Update)에서 받는 게 반응이 제일 빠름
         float x = 0f;
         float y = 0f;
 
@@ -32,7 +35,25 @@ public class PlayerMove : MonoBehaviour
 
     void FixedUpdate()
     {
-        // 실제 물리 이동은 일정한 간격으로 실행되는 FixedUpdate에서 처리!
         rb.linearVelocity = moveInput * moveSpeed;
+    }
+
+    // Is Trigger가 체크된 콜라이더에 닿았을 때 자동 실행!
+    void OnTriggerEnter2D(Collider2D other)
+    {
+        if (other.gameObject.name.StartsWith("Coin"))
+        {
+            score += 10;
+            UpdateScoreUI();
+            Destroy(other.gameObject); // 코인 삭제!
+        }
+    }
+
+    void UpdateScoreUI()
+    {
+        if (scoreText != null)
+        {
+            scoreText.text = "Score: " + score;
+        }
     }
 }
