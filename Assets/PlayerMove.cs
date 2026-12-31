@@ -9,6 +9,8 @@ public class PlayerMove : MonoBehaviour
     public TextMeshProUGUI scoreText;
     public GameObject gameOverText;   // 추가!
     public GameObject restartButton;  // 추가!
+    public TextMeshProUGUI timeText; // 생존 시간 UI 연결용
+    private float surviveTime = 0f;  // 버틴 시간
 
     private int score = 0;
     private bool isGameOver = false;  // 게임오버 상태 체크용
@@ -26,6 +28,13 @@ public class PlayerMove : MonoBehaviour
     void Update()
     {
         if (isGameOver) return; // 게임오버면 키보드 입력 무시
+
+        surviveTime += Time.deltaTime;
+        if (timeText != null)
+        {
+            // F1: 소수점 첫째 자리까지만 깔끔하게 표시! (예: Time: 12.4s)
+            timeText.text = "Time: " + surviveTime.ToString("F1") + "s";
+        }
 
         float x = 0f;
         float y = 0f;
