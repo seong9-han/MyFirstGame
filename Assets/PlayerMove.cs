@@ -12,6 +12,8 @@ public class PlayerMove : MonoBehaviour
     private bool isStarted = false;   // 게임 시작 여부
     public TextMeshProUGUI timeText; // 생존 시간 UI 연결용
     private float surviveTime = 0f;  // 버틴 시간
+    public TextMeshProUGUI bestScoreText; // 최고 점수 UI
+    public TextMeshProUGUI bestTimeText;  // 최고 생존 시간 UI
 
     private int score = 0;
     private bool isGameOver = false;  // 게임오버 상태 체크용
@@ -94,6 +96,27 @@ public class PlayerMove : MonoBehaviour
     {
         isGameOver = true;
         Time.timeScale = 0f;
+
+        // 1. 저장된 최고 기록 불러오기 (없으면 기본값 0)
+        int bestScore = PlayerPrefs.GetInt("BestScore", 0);
+        float bestTime = PlayerPrefs.GetFloat("BestTime", 0f);
+
+        // 2. 이번 기록이 더 높으면 갱신하고 저장!
+        if (score > bestScore)
+        {
+            bestScore = score;
+            PlayerPrefs.SetInt("BestScore", bestScore);
+        }
+        if (surviveTime > bestTime)
+        {
+            bestTime = surviveTime;
+            PlayerPrefs.SetFloat("BestTime", bestTime);
+        }
+        PlayerPrefs.Save(); // 디스크에 확실히 저장
+
+        // 3. UI 텍스트 업데이트
+        if (bestScoreText != null) bestScoreText.text = "Best Score: " + bestScore;
+        if (bestTimeText != null) bestTimeText.text = "Best Time: " + bestTime.ToString("F1") + "s";
 
         if (gameOverPanel != null) gameOverPanel.SetActive(true);
     }
