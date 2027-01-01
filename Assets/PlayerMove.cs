@@ -14,6 +14,9 @@ public class PlayerMove : MonoBehaviour
     private float surviveTime = 0f;  // 버틴 시간
     public TextMeshProUGUI bestScoreText; // 최고 점수 UI
     public TextMeshProUGUI bestTimeText;  // 최고 생존 시간 UI
+    public AudioSource audioSource; // 스피커 역할
+    public AudioClip coinSound;     // 코인 먹는 소리
+    public AudioClip gameOverSound; // 게임오버 소리
 
     private int score = 0;
     private bool isGameOver = false;  // 게임오버 상태 체크용
@@ -73,6 +76,10 @@ public class PlayerMove : MonoBehaviour
             UpdateScoreUI();
             Destroy(other.gameObject);
         }
+        if (audioSource != null && coinSound != null)
+        {
+            audioSource.PlayOneShot(coinSound);
+        }
     }
 
     // Is Trigger가 꺼진 일반 충돌(Enemy)을 감지!
@@ -96,6 +103,10 @@ public class PlayerMove : MonoBehaviour
     {
         isGameOver = true;
         Time.timeScale = 0f;
+        if (audioSource != null && gameOverSound != null)
+        {
+            audioSource.PlayOneShot(gameOverSound);
+        }
 
         // 1. 저장된 최고 기록 불러오기 (없으면 기본값 0)
         int bestScore = PlayerPrefs.GetInt("BestScore", 0);
