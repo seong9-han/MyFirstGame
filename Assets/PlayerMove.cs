@@ -146,4 +146,9 @@ public class PlayerMove : MonoBehaviour
         Time.timeScale = 1f;
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
+
+    public void QuitGame()
+    {
+        Application.Quit(); // 빌드된 게임(.exe) 종료
+    }
 }
