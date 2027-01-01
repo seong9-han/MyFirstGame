@@ -7,8 +7,9 @@ public class PlayerMove : MonoBehaviour
 {
     public float moveSpeed = 5f;
     public TextMeshProUGUI scoreText;
-    public GameObject gameOverText;   // 추가!
-    public GameObject restartButton;  // 추가!
+    public GameObject startPanel;     // 시작 화면 패널
+    public GameObject gameOverPanel;  // 게임오버 화면 패널
+    private bool isStarted = false;   // 게임 시작 여부
     public TextMeshProUGUI timeText; // 생존 시간 UI 연결용
     private float surviveTime = 0f;  // 버틴 시간
 
@@ -21,13 +22,15 @@ public class PlayerMove : MonoBehaviour
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
-        Time.timeScale = 1f; // 재시작했을 때 시간 다시 흐르게!
+        Time.timeScale = 0f; // 처음 시작할 땐 일시정지!
+        if (startPanel != null) startPanel.SetActive(true);
+        if (gameOverPanel != null) gameOverPanel.SetActive(false);
         UpdateScoreUI();
     }
 
     void Update()
     {
-        if (isGameOver) return; // 게임오버면 키보드 입력 무시
+        if (!isStarted || isGameOver) return; // 시작을 안 하거나 게임오버면 키보드 입력 무시
 
         surviveTime += Time.deltaTime;
         if (timeText != null)
@@ -90,10 +93,17 @@ public class PlayerMove : MonoBehaviour
     void GameOver()
     {
         isGameOver = true;
-        Time.timeScale = 0f; // 게임 시간 일시정지!
+        Time.timeScale = 0f;
 
-        if (gameOverText != null) gameOverText.SetActive(true);
-        if (restartButton != null) restartButton.SetActive(true);
+        if (gameOverPanel != null) gameOverPanel.SetActive(true);
+    }
+
+    // PLAY 버튼에 연결할 시작 함수
+    public void StartGame()
+    {
+        isStarted = true;
+        Time.timeScale = 1f;
+        if (startPanel != null) startPanel.SetActive(false);
     }
 
     // 버튼에 연결할 재시작 함수 (public이어야 버튼에서 보임!)
